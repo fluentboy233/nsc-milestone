@@ -1,0 +1,8 @@
+# Python 项目约定
+- Python 3.10，所有依赖写入 pyproject.toml 并锁定版本。
+- 源码放在 src/my_project/ 下，测试放在 tests/ 下，不要在根目录写业务逻辑。
+- 所有函数必须带类型标注（type hints），变量名用 snake_case。
+- 禁止用 print 调试，统一用 logging。
+- 数据库操作必须经过 ORM，禁止拼接原生 SQL 字符串。
+- 遇到不确定的 API 或参数，先提问，不要臆造。
+- 每次只做最小的可验证改动，不要一次性重写多个文件。
