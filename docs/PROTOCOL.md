@@ -112,6 +112,7 @@ All numbers below are development-split, 100 architectures, harness protocol
 | Bottleneck aggregation (min over layers) | 0.7948 | — | Rejected |
 | Harmonic aggregation | 0.8441 | — | Rejected |
 | Geometric aggregation | 0.9700 | — | Rejected: indistinguishable from the sum, more complex |
+| Estimated exponent from `log ppl ~ log NSC + log L` | 0.266 (95% CI [0.149, 0.375]) | — | Cross-check only: the fitted exponent agrees with the swept value, so `gamma` is a fitted coefficient, not an arbitrary knob |
 | Four-feature linear calibration, leave-one-out (`analysis/ceiling.py`) | 0.9787 | 0.8559 | Rejected as a method: supervised, so not training-free, and selection is no better. Kept as the measured feature ceiling |
 
 `gamma` was chosen by scanning {0, 0.1, ..., 1.5} and preferring rank
@@ -130,6 +131,7 @@ possible source of mild overfitting to the development selection metric.
 | Matched-size control | `python _tools/within_width_control.py` | Per-width rank correlations (mean 0.93 development, 0.85 final) |
 | Headroom | `python analysis/ceiling.py` | Noise floor (0.085 pooled, 0.041 within width), regret in sigma, leave-one-out feature bound (rho 0.979, regret 0.856) |
 | Depth-exponent choice | `python analysis/gamma_sweep.py` | Reproduces the development sweep behind `gamma` = 0.2 |
+| Exponent estimate | `python analysis/calibrate.py` | Fitted exponent `gamma` = 0.27 with a 95% bootstrap interval [0.15, 0.38] |
 | Reproducibility | the seven README commands | JSON identical apart from timings; figures byte-identical |
 
 `_tools/check_report_numbers.py` is the guard against the paper drifting away

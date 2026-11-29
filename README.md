@@ -58,6 +58,7 @@ and 3).
 | `tests/test_student_score.py` | Property tests: the ablation equals the baseline, the score matches its closed form, depth gains are sublinear, bad depth is rejected. |
 | `analysis/ceiling.py` | Noise floor, regret in sigma units and the leave-one-out feature bound behind the report's Ceiling paragraph. |
 | `analysis/gamma_sweep.py` | Reproduces the development sweep that chose `gamma = 0.2`. |
+| `analysis/calibrate.py` | Estimates the exponent by regression (`gamma` = 0.27, 95% interval [0.15, 0.38]). |
 | `_tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho gain reported in the report. |
 | `_tools/check_report_numbers.py` | Recomputes every cell of Table 1 from the result files and fails on a mismatch. |
 | `docs/PROTOCOL.md` | Boundaries, decision log (including rejected alternatives), controls and threats to validity. |
@@ -96,11 +97,11 @@ separation and data hashes.`
 python -m unittest discover -s tests
 ```
 
-Five property tests: the ablation equals the baseline on all 200 architectures,
-`score()` matches its closed form, doubling the depth raises the score by
-exactly `0.8 log 2` for a fixed per-layer configuration, a zero layer count is
-rejected, and every archived configuration receives a finite score. Takes
-about 1 s.
+Fifteen property tests across two files: the ablation equals the baseline on all
+200 architectures, `score()` matches its closed form, doubling the depth raises
+the score by exactly `0.8 log 2` for a fixed per-layer configuration, a zero
+layer count is rejected, every archived configuration receives a finite score,
+and the exponent estimator recovers a known synthetic exponent. Takes about 1 s.
 
 ### 3. Development split (the only split used for design choices)
 
@@ -205,6 +206,7 @@ validity.
 ```sh
 python analysis/ceiling.py
 python analysis/gamma_sweep.py
+python analysis/calibrate.py
 ```
 
 Expected output:
@@ -234,7 +236,16 @@ The second command reproduces the development sweep that chose `gamma = 0.2`:
    0.5 0.9580       1.0577  3.1748
 ```
 
-Together they take about 2 s.
+The third estimates the same exponent by regression instead of sweeping it:
+
+```text
+log ppl = 5.446 -0.260 log NSC +0.069 log L
+implied gamma = -c/b = 0.266 95% CI [0.149, 0.375] median 0.267 (reps=4000)
+```
+
+The swept value lies inside that interval, so the exponent is a fitted
+coefficient with uncertainty rather than an arbitrary choice. All three take
+about 4 s.
 
 ## Data isolation
 
