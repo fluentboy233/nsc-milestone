@@ -53,16 +53,23 @@ and 3).
 | `report.md`, `Project_Report.pdf` | Report source and submitted PDF. |
 | `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
 | `_tools/` | PDF builders for the report (`md2pdf.py`, `build_report_pdf.py`); not needed to reproduce the experiments. |
+| `requirements.txt` | `matplotlib`, needed only to redraw the two figures. |
 
 ## Environment
 
-- Python 3.10 or later; the checks, the harness and the scorer use the
-  standard library only.
-- `matplotlib` is needed only to redraw the two figures.
+- Python 3.10 or later. The checks, the harness and the scorer use the
+  standard library only, so steps 1-3 below need no installation.
+- `matplotlib` (see `requirements.txt`) is needed only to redraw the two
+  figures: `pip install -r requirements.txt`.
+- No API key, model download or GPU is involved. Total runtime of all five
+  steps is under 15 s on an ordinary laptop; per-step timings are given below.
 
 ## Reproducing every number in the report
 
-Run from the repository root. All commands finish in seconds on a laptop.
+Run from the repository root. On a 2023 laptop (Python 3.10, CPU only) the
+five steps take about 2 s, 2 s, 2 s, 4 s and 3 s respectively; every step is
+deterministic, so re-running them rewrites the committed files byte for byte
+(the evaluator JSON differs only in its wall-clock `scoring_seconds` fields).
 
 ### 1. Check the mathematics and the data
 

@@ -1,6 +1,6 @@
 # Depth-Calibrated Neural Spectral Capacity for Training-Free Ranking and Budgeted Architecture Selection
 
-CS5491 Course Project — Final Report
+Zhang Xingyang (72655355) — CS5491 Course Project Final Report
 
 Code and data: https://github.com/fluentboy233/nsc-milestone (tag `final`)
 

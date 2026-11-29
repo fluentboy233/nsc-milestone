@@ -1,0 +1,3 @@
+# Only the report figures need a third-party package; the checks, the
+# evaluation harness and the scorer use the Python standard library alone.
+matplotlib>=3.7
