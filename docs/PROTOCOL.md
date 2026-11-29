@@ -83,6 +83,7 @@ possible source of mild overfitting to the development selection metric.
 | Scorer contract | `python -m unittest discover -s tests` | Ablation equals baseline on all 200 architectures; closed-form agreement; sublinear depth gain; invalid depth rejected; finite scores |
 | Paper ↔ artefacts | `python _tools/check_report_numbers.py` | Every cell of Table 1 recomputed from the result files |
 | Uncertainty | `python _tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho difference |
+| Matched-size control | `python _tools/within_width_control.py` | Per-width rank correlations (mean 0.93 development, 0.85 final) |
 | Reproducibility | the seven README commands | JSON identical apart from timings; figures byte-identical |
 
 `_tools/check_report_numbers.py` is the guard against the paper drifting away

@@ -140,10 +140,11 @@ Rewrites `fig1_ranking.png` (perplexity against NSC, plus the depth-residual
 diagnostic) and `fig2_selection.png` (Top-1 regret against the parameter cap,
 both splits).
 
-### 6. Confidence interval for the rank gain
+### 6. Controls: rank-gain interval and within-width check
 
 ```sh
 python _tools/bootstrap_ci.py
+python _tools/within_width_control.py
 ```
 
 Resamples the 100 architectures of each split with replacement (4000 draws,
@@ -158,6 +159,19 @@ final        rho NSC=0.9659 DC-NSC=0.9708 delta=+0.0049
 
 Both intervals include zero, which is why the report treats the gain as small
 rather than significant. Takes about 5 s.
+
+The second command splits each panel by hidden width and correlates inside each
+group. Expected summary lines:
+
+```text
+nsc mean=+0.933 median=+0.929      (development)
+dc  mean=+0.931 median=+0.924
+nsc mean=+0.848 median=+0.907      (final)
+dc  mean=+0.840 median=+0.897
+```
+
+Capacity therefore keeps most of its ranking power inside a single width, so
+the pooled correlation is not width in disguise. Takes about 1 s.
 
 ### 7. Report PDF (optional)
 
