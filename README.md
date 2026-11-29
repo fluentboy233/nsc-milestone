@@ -134,9 +134,9 @@ Rewrites `Project_Report.pdf` from `report.md` at A4, Times New Roman 12 pt,
 
 Development and final configurations are disjoint and share no identifiers.
 All design choices — including `gamma` — were made on the development split
-with validation perplexity only. The final split (`test_ppl`) was evaluated
-once, after the scorer was frozen, and the committed
-`results_final.json` is that single run. `main.py` refuses to open
+with validation perplexity only. The final split (`test_ppl`) was scored only
+after the scorer was frozen; the committed `results_final.json` is that run,
+and the command in step 3 reproduces it exactly. `main.py` refuses to open
 `final_labels.json`; the harness loads only the split it is asked for.
 
 ## Scope of the evidence
