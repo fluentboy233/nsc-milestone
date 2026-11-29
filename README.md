@@ -53,6 +53,7 @@ and 3).
 | `report.md`, `Project_Report.pdf` | Report source and submitted PDF. |
 | `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
 | `tests/test_student_score.py` | Property tests: the ablation equals the baseline, the score matches its closed form, depth gains are sublinear, bad depth is rejected. |
+| `analysis/ceiling.py` | Noise floor, regret in sigma units and the leave-one-out feature bound behind the report's Ceiling paragraph. |
 | `_tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho gain reported in the report. |
 | `_tools/check_report_numbers.py` | Recomputes every cell of Table 1 from the result files and fails on a mismatch. |
 | `docs/PROTOCOL.md` | Boundaries, decision log (including rejected alternatives), controls and threats to validity. |
@@ -65,13 +66,13 @@ and 3).
   standard library only, so steps 1-3 below need no installation.
 - `matplotlib` (see `requirements.txt`) is needed only to redraw the two
   figures: `pip install -r requirements.txt`.
-- No API key, model download or GPU is involved. Total runtime of all eight
+- No API key, model download or GPU is involved. Total runtime of all nine
   steps is under 20 s on an ordinary laptop; per-step timings are given below.
 
 ## Reproducing every number in the report
 
 Run from the repository root. On a 2023 laptop (Python 3.10, CPU only) the
-eight steps take about 1 s, 2 s, 2 s, 2 s, 4 s, 5 s, 1 s and 3 s respectively; every
+nine steps take about 1 s, 2 s, 2 s, 2 s, 4 s, 5 s, 1 s, 3 s and 2 s respectively; every
 step is deterministic, so re-running them rewrites the committed files byte for
 byte (the evaluator JSON differs only in its wall-clock `scoring_seconds`).
 
@@ -194,6 +195,27 @@ rounding. Expected output: `OK: 5 table rows match the committed results`.
 Takes about 1 s. `docs/PROTOCOL.md` records the rest of the protocol — scope,
 decision log with the alternatives that were rejected, controls and threats to
 validity.
+
+### 9. Ceiling analysis
+
+```sh
+python analysis/ceiling.py
+```
+
+Expected output:
+
+```text
+noise floor: pooled sd=0.0850 within-width sd=0.0410
+largest DC-NSC cell: 3.17 perplexity (20M, k=1), log gap=0.101 = 1.2 pooled sigma = 2.5 within-width sigma
+NSC     rho=0.9697 mean regret=0.9686 worst=3.1748
+DC-NSC  rho=0.9724 mean regret=0.7260 worst=3.1748
+feature bound (LOO, 4 features): rho=0.9787 mean regret=0.8559 worst=3.1748
+```
+
+This is the evidence behind the report's Ceiling paragraph: the label's own
+scatter (0.041-0.085 in log units) is larger than the differences between the
+scores, and even a supervised four-feature calibration reaches only rho 0.979
+without improving selection. Takes about 2 s.
 
 ## Data isolation
 

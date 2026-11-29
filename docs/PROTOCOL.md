@@ -69,6 +69,7 @@ All numbers below are development-split, 100 architectures, harness protocol
 | Bottleneck aggregation (min over layers) | 0.7948 | — | Rejected |
 | Harmonic aggregation | 0.8441 | — | Rejected |
 | Geometric aggregation | 0.9700 | — | Rejected: indistinguishable from the sum, more complex |
+| Four-feature linear calibration, leave-one-out (`analysis/ceiling.py`) | 0.9787 | 0.8559 | Rejected as a method: supervised, so not training-free, and selection is no better. Kept as the measured feature ceiling |
 
 `gamma` was chosen by scanning {0, 0.1, ..., 1.5} and preferring rank
 agreement, with selection regret as a tie-break, because the two objectives
@@ -84,6 +85,7 @@ possible source of mild overfitting to the development selection metric.
 | Paper ↔ artefacts | `python _tools/check_report_numbers.py` | Every cell of Table 1 recomputed from the result files |
 | Uncertainty | `python _tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho difference |
 | Matched-size control | `python _tools/within_width_control.py` | Per-width rank correlations (mean 0.93 development, 0.85 final) |
+| Headroom | `python analysis/ceiling.py` | Noise floor (0.085 pooled, 0.041 within width), regret in sigma, leave-one-out feature bound (rho 0.979, regret 0.856) |
 | Reproducibility | the seven README commands | JSON identical apart from timings; figures byte-identical |
 
 `_tools/check_report_numbers.py` is the guard against the paper drifting away
@@ -105,11 +107,18 @@ committed JSON beyond its rounding.
   metric as a tie-break; the final split is an honest but single check.
 - **Panel identity.** GPT-2/Transformer-XL-style configurations with adaptive
   embeddings and memory, not a modern pre-normalized decoder.
+- **The final split is no longer a clean hold-out for new analysis.** It was
+  observed while the method was being developed, so every analysis added after
+  that point is either development-only or explicitly labelled diagnostic; we
+  make no confirmatory claim from it.
 
 ## 6. Change log
 
 - `1d9d990` — milestone: development-split report, figure, docs.
 - `61e2efa` — final project: DC-NSC, dev/final results, report.
 - `13ee236` — paired bootstrap, scorer tests, README reproduction steps.
-- Later commits refine byline, table typography and the within-width control;
-  the tag `final` points at the graded commit.
+- `b46593b` — within-width control, table typography, protocol log, paper audit.
+- Ceiling analysis (`analysis/ceiling.py`): noise floor, regret in sigma units,
+  leave-one-out feature bound; reported in the Ceiling paragraph of §3.
+- Later commits refine byline and the authored text; the tag `final` points at
+  the graded commit.
