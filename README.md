@@ -50,6 +50,7 @@ and 3).
 | `neural-spectral-capacity/nsc-starter/nsc.py` | MP quadrature, per-layer and original NSC, resource estimates. |
 | `neural-spectral-capacity/nsc-starter/check_starter.py` | Numerical and data-integrity checks. |
 | `neural-spectral-capacity/nsc-starter/data/` | Architectures, splits, resources, development and final labels. |
+| *Provenance* | `nsc.py`, `evaluate.py`, `check_starter.py` and `data/` are supplied with the course and left unmodified; see `docs/PROTOCOL.md` §2.2. |
 | `results_development.json`, `results_final.json` | Full harness output used in the report. |
 | `plot_report_figures.py` | Builds `fig1_ranking.png` and `fig2_selection.png` from those files. |
 | `report.md`, `Project_Report.pdf` | Report source and submitted PDF. |

@@ -78,6 +78,20 @@ Limitation of the record: git cannot prove the ordering between "freeze" and
 record (the gamma sweep, the decision log) and the absence of later scorer
 edits are what a reviewer can check.
 
+## 2.2 What is supplied and what is ours
+
+| Supplied with the course, unmodified | Authored in this repository |
+| --- | --- |
+| `nsc.py`, `evaluate.py`, `check_starter.py`, `student_score.py` (template), `data/`, `expected_development.json`, the starter `README.md` | `student_score.py` (the method), `plot_report_figures.py`, `plot_results.py`, `main.py`, `analysis/`, `tests/`, `_tools/`, `report.md`, this file, the top-level `README.md` |
+
+`git diff 1d9d990 HEAD -- neural-spectral-capacity/nsc-starter/nsc.py
+neural-spectral-capacity/nsc-starter/evaluate.py
+neural-spectral-capacity/nsc-starter/check_starter.py
+neural-spectral-capacity/nsc-starter/data` is empty: the harness and the data
+are byte-identical to the starter. Every line of method code lives in
+`student_score.py`, and every reported number comes from running the supplied
+harness on it.
+
 ## 3. Decision log (development split only)
 
 All numbers below are development-split, 100 architectures, harness protocol
