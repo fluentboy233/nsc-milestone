@@ -39,6 +39,7 @@ python evaluate.py --split final       --output ../../results_final.json
 cd ../..
 python plot_report_figures.py
 python _tools/bootstrap_ci.py
+python _tools/check_report_numbers.py
 ```
 
 预期输出（开发集）：
@@ -62,6 +63,8 @@ reported_parameters  rho=  0.741854 tau=  0.589495 controlled_tau=  0.275676
 ```sh
 python _tools/build_report_pdf.py
 ```
+
+`_tools/bootstrap_ci.py` 给出按架构重采样的置信区间（两段区间都跨 0，因此报告把增益描述为"小"而非"显著"）；`_tools/check_report_numbers.py` 从结果文件重算报告表 1 的每一格并核对；`tests/` 固定打分器的行为契约。完整的边界、决策日志（含被否决的备选方案）、对照实验与威胁见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
 
 ## 目录结构
 

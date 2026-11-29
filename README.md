@@ -54,6 +54,8 @@ and 3).
 | `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
 | `tests/test_student_score.py` | Property tests: the ablation equals the baseline, the score matches its closed form, depth gains are sublinear, bad depth is rejected. |
 | `_tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho gain reported in the report. |
+| `_tools/check_report_numbers.py` | Recomputes every cell of Table 1 from the result files and fails on a mismatch. |
+| `docs/PROTOCOL.md` | Boundaries, decision log (including rejected alternatives), controls and threats to validity. |
 | `_tools/` | PDF builders for the report (`md2pdf.py`, `build_report_pdf.py`); not needed to reproduce the experiments. |
 | `requirements.txt` | `matplotlib`, needed only to redraw the two figures. |
 
@@ -63,13 +65,13 @@ and 3).
   standard library only, so steps 1-3 below need no installation.
 - `matplotlib` (see `requirements.txt`) is needed only to redraw the two
   figures: `pip install -r requirements.txt`.
-- No API key, model download or GPU is involved. Total runtime of all seven
+- No API key, model download or GPU is involved. Total runtime of all eight
   steps is under 20 s on an ordinary laptop; per-step timings are given below.
 
 ## Reproducing every number in the report
 
 Run from the repository root. On a 2023 laptop (Python 3.10, CPU only) the
-seven steps take about 1 s, 2 s, 2 s, 2 s, 4 s, 5 s and 3 s respectively; every
+eight steps take about 1 s, 2 s, 2 s, 2 s, 4 s, 5 s, 1 s and 3 s respectively; every
 step is deterministic, so re-running them rewrites the committed files byte for
 byte (the evaluator JSON differs only in its wall-clock `scoring_seconds`).
 
@@ -165,6 +167,19 @@ python _tools/build_report_pdf.py
 
 Rewrites `Project_Report.pdf` from `report.md` at A4, Times New Roman 12 pt,
 2.5 cm margins. Needs a Chromium-based browser (Edge or Chrome) for the print.
+
+### 8. Audit the paper against the artefacts
+
+```sh
+python _tools/check_report_numbers.py
+```
+
+Recomputes every cell of Table 1 from `results_development.json` and
+`results_final.json` and fails if a printed value disagrees beyond its
+rounding. Expected output: `OK: 5 table rows match the committed results`.
+Takes about 1 s. `docs/PROTOCOL.md` records the rest of the protocol — scope,
+decision log with the alternatives that were rejected, controls and threats to
+validity.
 
 ## Data isolation
 

@@ -71,7 +71,7 @@ def figure_ranking():
     log_nsc = [math.log(v) for v in nsc]
     log_ppl = [math.log(v) for v in ppl]
 
-    figure, axes = plt.subplots(1, 2, figsize=(7.0, 2.55), dpi=300)
+    figure, axes = plt.subplots(1, 2, figsize=(7.0, 2.5), dpi=300)
 
     left = axes[0]
     scatter = left.scatter(nsc, ppl, c=depth, cmap="viridis", s=16,
@@ -113,7 +113,7 @@ def figure_ranking():
 
 def figure_selection():
     """Top-1 regret against the parameter cap on both splits."""
-    figure, axes = plt.subplots(1, 2, figsize=(7.0, 2.45), dpi=300,
+    figure, axes = plt.subplots(1, 2, figsize=(7.0, 2.4), dpi=300,
                                 sharey=True)
     plotted = ("original_nsc", "student", "reported_parameters", "random")
     handles = []

@@ -40,7 +40,7 @@ figure { margin: 5pt 0 5pt 0; text-align: center; page-break-inside: avoid; }
 figure img { width: 100%; }
 figcaption { font-size: 10pt; line-height: 1.15; text-align: justify;
              margin-top: 3pt; }
-table { border-collapse: collapse; width: 100%; font-size: 8.6pt;
+table { border-collapse: collapse; width: 100%; font-size: 9.5pt;
         margin: 5pt 0 5pt 0; line-height: 1.1; page-break-inside: avoid; }
 th, td { border: 0.5pt solid #444; padding: 2pt 2.5pt; text-align: left; }
 th { background: #f0f0f0; font-weight: bold; }
