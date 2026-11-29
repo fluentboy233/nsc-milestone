@@ -7,7 +7,9 @@ the final report.
 
 **Final report:** [`Project_Report.pdf`](Project_Report.pdf) (source:
 [`report.md`](report.md)).
-**Repository state graded:** tag `final`.
+**Repository state graded:** tag `final`. The scorer that produced the
+final-split results is pinned separately at tag `frozen` (commit `61e2efa`);
+see `docs/PROTOCOL.md` §2.1.
 
 ## Method in one paragraph
 
@@ -54,6 +56,7 @@ and 3).
 | `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
 | `tests/test_student_score.py` | Property tests: the ablation equals the baseline, the score matches its closed form, depth gains are sublinear, bad depth is rejected. |
 | `analysis/ceiling.py` | Noise floor, regret in sigma units and the leave-one-out feature bound behind the report's Ceiling paragraph. |
+| `analysis/gamma_sweep.py` | Reproduces the development sweep that chose `gamma = 0.2`. |
 | `_tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho gain reported in the report. |
 | `_tools/check_report_numbers.py` | Recomputes every cell of Table 1 from the result files and fails on a mismatch. |
 | `docs/PROTOCOL.md` | Boundaries, decision log (including rejected alternatives), controls and threats to validity. |
@@ -196,10 +199,11 @@ Takes about 1 s. `docs/PROTOCOL.md` records the rest of the protocol — scope,
 decision log with the alternatives that were rejected, controls and threats to
 validity.
 
-### 9. Ceiling analysis
+### 9. Ceiling analysis and the development decision log
 
 ```sh
 python analysis/ceiling.py
+python analysis/gamma_sweep.py
 ```
 
 Expected output:
@@ -215,7 +219,21 @@ feature bound (LOO, 4 features): rho=0.9787 mean regret=0.8559 worst=3.1748
 This is the evidence behind the report's Ceiling paragraph: the label's own
 scatter (0.041-0.085 in log units) is larger than the differences between the
 scores, and even a supervised four-feature calibration reaches only rho 0.979
-without improving selection. Takes about 2 s.
+without improving selection.
+
+The second command reproduces the development sweep that chose `gamma = 0.2`:
+
+```text
+ gamma     rho  mean regret   worst
+   0.0 0.9697       0.9686  3.1748
+   0.1 0.9715       0.7260  3.1748
+   0.2 0.9724       0.7260  3.1748
+   0.3 0.9703       0.7260  3.1748
+   0.4 0.9686       0.8609  3.1748
+   0.5 0.9580       1.0577  3.1748
+```
+
+Together they take about 2 s.
 
 ## Data isolation
 

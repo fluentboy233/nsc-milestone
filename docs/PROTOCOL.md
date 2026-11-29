@@ -49,6 +49,35 @@ Not supported, and not claimed:
    the JSON files byte for byte apart from the wall-clock `scoring_seconds`
    fields, and rewrites both figures with identical SHA-256 hashes.
 
+## 2.1 Provenance of the frozen method
+
+| Item | Value |
+| --- | --- |
+| Scorer frozen at | commit `61e2efa` (2026-11-29 16:35:58 +08:00) |
+| Scorer file | `neural-spectral-capacity/nsc-starter/student_score.py` |
+| Final labels first read | `results_final.json`, recorded in the same commit |
+| Commits after freezing | report, documentation, figures, tests and `analysis/`; none touch the scorer |
+| Machine-checkable record | tag `frozen`; `git log --oneline -- neural-spectral-capacity/nsc-starter/student_score.py` |
+| Reproduce the development choice | `python analysis/gamma_sweep.py` |
+
+Tag `frozen` marks the graded scorer, so `git show frozen:neural-spectral-capacity/nsc-starter/student_score.py`
+prints exactly the code that produced `results_final.json`; a reviewer can diff
+it against any later version.
+
+Why this matters: the course holds the final labels out "by protocol, not by
+software", so a record like this is the only available evidence. The honest
+statement is that the *method* was frozen before the final split was scored,
+and that everything added afterwards is either development-only
+(`analysis/ceiling.py`, `analysis/gamma_sweep.py`) or descriptive of the frozen
+scores (`_tools/bootstrap_ci.py`, `_tools/within_width_control.py`). The final
+split can no longer serve as a confirmatory hold-out for a *new* method, and no
+such claim is made.
+
+Limitation of the record: git cannot prove the ordering between "freeze" and
+"first final read", because both land in the same commit. The development
+record (the gamma sweep, the decision log) and the absence of later scorer
+edits are what a reviewer can check.
+
 ## 3. Decision log (development split only)
 
 All numbers below are development-split, 100 architectures, harness protocol
@@ -86,6 +115,7 @@ possible source of mild overfitting to the development selection metric.
 | Uncertainty | `python _tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho difference |
 | Matched-size control | `python _tools/within_width_control.py` | Per-width rank correlations (mean 0.93 development, 0.85 final) |
 | Headroom | `python analysis/ceiling.py` | Noise floor (0.085 pooled, 0.041 within width), regret in sigma, leave-one-out feature bound (rho 0.979, regret 0.856) |
+| Depth-exponent choice | `python analysis/gamma_sweep.py` | Reproduces the development sweep behind `gamma` = 0.2 |
 | Reproducibility | the seven README commands | JSON identical apart from timings; figures byte-identical |
 
 `_tools/check_report_numbers.py` is the guard against the paper drifting away
