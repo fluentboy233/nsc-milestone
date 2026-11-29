@@ -1,80 +1,79 @@
-# 神经谱容量（NSC）评估里程碑
+# 深度校准神经谱容量（DC-NSC）
 
-用神经谱容量（Neural Spectral Capacity, NSC）与已报告的参数量作为 Transformer 验证困惑度代理指标的训练无关对比。本里程碑只报告开发集（development split）上的结果。
+用训练无关的代理指标给 Transformer 架构排序，评估对象是 CS5491 提供的 200 个架构面板。仓库包含打分器、冻结的评测脚本、两份结果文件、图和最终报告。
+
+**最终报告：** [`Project_Report.pdf`](Project_Report.pdf)（源文件 [`report.md`](report.md)）。**评分提交的提交号：** 标签 `final`。
 
 [English](README.md) | 简体中文
 
-## 结果速览
+## 方法概要
 
-| 代理指标 | 与 `valid_ppl` 的 Spearman rho（开发集，n=100） | NSC 的 Top-1 / 5 / 10 后悔值 |
-| --- | ---: | ---: |
-| 已报告的参数总量 | 0.7279 | — |
-| `original_nsc` | **0.9697** | **0.0000 / 0.0000 / 0.0000** |
+NSC 只依赖架构配置：按层累加 Q/K/V、注意力输出以及前馈投影的参考容量（Marchenko–Pastur 近似）。容量随层数线性累加，但多一层的收益并非线性，所以在同等容量下更深的模型实际表现比打分预测的更差（开发集上对数困惑度残差与深度的 Spearman rho = +0.33）。DC-NSC 除掉深度的幂次：
 
-![Ranking Comparison](ranking_comparison.png)
+    S(x) = log NSC(x) - gamma * log n_layer,   gamma = 0.2
 
-*图 1.* 验证困惑度对已报告参数总量（左）与 `original_nsc`（右，对数横轴）的散点图。右侧最小二乘趋势线对 `log(NSC)` 拟合。可用 `python plot_results.py` 重新生成；详细论述见 [`milestone_report.md`](milestone_report.md)。
+`gamma` 只在开发集上选取；令 `gamma = 0` 即精确回到原始 NSC，也就是消融版本。打分器只读配置，不读标签文件，也不查架构 ID。
 
-## 环境
+## 结果
 
-- Python 3.10 或更高版本
-- 校验脚本与实验只依赖标准库，无需安装步骤
-- 仅在重绘 `ranking_comparison.png` 时需要 `matplotlib`
+| 方法 | dev rho | final rho | dev 同尺寸 tau | final 同尺寸 tau | dev 后悔值 | final 后悔值 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 已报告参数量 | 0.728 | 0.742 | 0.133 | 0.276 | 0.694 | 2.455 |
+| 参考 FLOPs | 0.968 | 0.965 | 0.622 | 0.330 | 0.958 | 0.885 |
+| NSC（消融） | 0.970 | 0.966 | 0.622 | 0.330 | 0.969 | 0.885 |
+| DC-NSC（本仓库） | 0.972 | 0.971 | 0.600 | 0.308 | 0.726 | 0.849 |
+| 随机选择 | — | — | — | — | 10.563 | 10.059 |
+
+后悔值为四个参数上限（10M/20M/30M/50M）与 k ∈ {1, 3} 共八个设置的均值。
+
+## 运行方式
+
+环境：Python 3.10+；校验、评测与打分器只用标准库，只有重绘图片需要 `matplotlib`。在仓库根目录执行：
+
+```sh
+python neural-spectral-capacity/nsc-starter/check_starter.py
+cd neural-spectral-capacity/nsc-starter
+python evaluate.py --split development --output ../../results_development.json
+python evaluate.py --split final       --output ../../results_final.json
+cd ../..
+python plot_report_figures.py
+```
+
+预期输出（开发集）：
+
+```text
+original_nsc         rho=  0.969745 tau=  0.861414 controlled_tau=  0.622222
+student              rho=  0.972397 tau=  0.870303 controlled_tau=  0.600000
+reported_parameters  rho=  0.727873 tau=  0.575758 controlled_tau=  0.133333
+```
+
+最终集（冻结后只跑一次）：
+
+```text
+original_nsc         rho=  0.965941 tau=  0.843232 controlled_tau=  0.329730
+student              rho=  0.970813 tau=  0.858182 controlled_tau=  0.308108
+reported_parameters  rho=  0.741854 tau=  0.589495 controlled_tau=  0.275676
+```
+
+重绘报告 PDF（可选，需要本机有 Edge 或 Chrome）：
+
+```sh
+python _tools/build_report_pdf.py
+```
 
 ## 目录结构
 
 | 路径 | 作用 |
 | --- | --- |
-| `neural-spectral-capacity/nsc-starter/check_starter.py` | 校验 Marchenko–Pastur 恒等式、数值收敛、重排不变性、排序与选择辅助函数、200 个配置的划分，以及数据哈希。 |
-| `main.py` | 开发集排序实验：Spearman 相关性与 Top-k 后悔值。 |
-| `plot_results.py` | 绘制左右两栏「参数量 vs NSC」散点图，输出 `ranking_comparison.png`，需要 `matplotlib`。 |
-| `ranking_comparison.png` | 图 1：开发集困惑度对两种代理指标的对比。 |
-| `neural-spectral-capacity/nsc-starter/data/` | 架构、划分、资源与开发集标签。实验只读取 `valid_ppl`。 |
+| `neural-spectral-capacity/nsc-starter/student_score.py` | 方法本体：`score()`（DC-NSC）与 `ablation()`（gamma = 0） |
+| `neural-spectral-capacity/nsc-starter/evaluate.py` | 评测：秩相关、同尺寸配对、带参数上限的 Top-k 选择（200 次定种子平局抽样） |
+| `neural-spectral-capacity/nsc-starter/nsc.py` | MP 数值积分、逐层与原始 NSC、资源估计 |
+| `neural-spectral-capacity/nsc-starter/data/` | 架构、划分、资源、开发集与最终集标签 |
+| `results_development.json`、`results_final.json` | 报告中使用的完整评测输出 |
+| `plot_report_figures.py` | 生成 `fig1_ranking.png`、`fig2_selection.png` |
+| `report.md`、`Project_Report.pdf` | 报告源文件与提交版 PDF |
+| `main.py` | 开发集快速检查：无参数上限池上的 Spearman 与 Top-1/5/10 后悔值 |
 
-`milestone_report.md` 是英文里程碑报告，本文件是其中文说明文档。
+## 数据隔离与结论边界
 
-## 运行方式
-
-以下命令均以项目根目录为起始目录。
-
-### 1. 校验数学实现与数据
-
-```sh
-python neural-spectral-capacity/nsc-starter/check_starter.py
-```
-
-也可以先进入 `neural-spectral-capacity/nsc-starter/`，再执行 `python check_starter.py`。
-
-预期输出的开头为：
-
-```text
-PASS: MP identities/convergence, reorder controls, resource arithmetic,
-rank ties, selection, 200 configurations, split separation and data hashes.
-```
-
-### 2. 运行开发集实验
-
-```sh
-python main.py
-```
-
-预期输出包含：
-
-```text
-NSC vs PPL Spearman rho: 0.9697
-resource total vs PPL Spearman rho: 0.7279
-```
-
-两个数值都与公开的开发集参考值一致（`NSC rho minus expected: 0.0000`、`resource rho minus expected: 0.0000`）。在完整的开发集池上，NSC 的 Top-1、Top-5、Top-10 后悔值均为 `0.0000`。
-
-### 3. 重绘插图（可选）
-
-```sh
-python plot_results.py
-```
-
-该命令会在当前工作目录重写 `ranking_comparison.png`。它复用 `main.py` 中的 `load_development_panel()`，因此读取的仍是同一批开发集样本，不会触碰任何留出标签文件。
-
-## 数据隔离
-
-开发集与最终集（final split）的配置互不重叠。`main.py` 只加载 `development_labels.json` 并使用其中的 `valid_ppl`；它会拒绝打开 `final_labels.json`，也会拒绝任何文件名中含 `test_ppl` 的路径。本里程碑不使用最终集标签。
+开发集与最终集互不重叠、无共享 ID。所有设计选择（含 `gamma`）只用开发集验证困惑度确定；最终集在打分器冻结后只评测一次，仓库里的 `results_final.json` 就是那一次运行。`main.py` 会拒绝打开 `final_labels.json`。归档每个架构只有一个记录结果，缺少训练种子、token 数、硬件与确切训练版本，因此这里的结论是固定归档上的排序结论，不是种子级显著性结论；最终集是同归档内的架构留出集，不是独立基准。

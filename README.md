@@ -1,41 +1,68 @@
-# Neural Spectral Capacity (NSC) Evaluation Milestone
+# Depth-Calibrated Neural Spectral Capacity (DC-NSC)
 
-Training-free comparison of Neural Spectral Capacity and reported parameter count as proxies for Transformer validation perplexity. This milestone reports development-split results only.
+Training-free proxy for Transformer language-model quality, evaluated on the
+200-architecture panel supplied with CS5491. The repository contains the
+scorer, the frozen evaluation harness, the two result files, the figures and
+the final report.
 
-English | [简体中文](README.zh.md)
+**Final report:** [`Project_Report.pdf`](Project_Report.pdf) (source:
+[`report.md`](report.md)).
+**Repository state graded:** tag `final`.
 
-## Results at a glance
+## Method in one paragraph
 
-| Proxy | Spearman rho vs `valid_ppl` (development, n=100) | Top-1 / 5 / 10 NSC regret |
-| --- | ---: | ---: |
-| Reported parameter total | 0.7279 | — |
-| `original_nsc` | **0.9697** | **0.0000 / 0.0000 / 0.0000** |
+NSC scores an architecture from its specification alone: it sums, over layers,
+the Marchenko–Pastur estimate of the additive reference capacity of the Q/K/V,
+attention-output and feed-forward projections. Capacity is additive in the
+number of layers while the benefit of an extra layer is not, so at equal
+capacity deeper stacks train worse than the score predicts (residual of log
+perplexity against depth: Spearman rho = +0.33 on the development split).
+DC-NSC divides out a power of the depth:
 
-![Ranking Comparison](ranking_comparison.png)
+    S(x) = log NSC(x) - gamma * log n_layer,   gamma = 0.2
 
-*Figure 1.* Validation perplexity against reported parameter total (left) and `original_nsc` (right, log axis). The least-squares trendline follows `log(NSC)` on the right. Regenerate with `python plot_results.py`; the write-up is in [`milestone_report.md`](milestone_report.md).
+`gamma` was selected on the development split only. Setting `gamma = 0`
+recovers the baseline exactly, which is what the ablation returns. The scorer
+sees only the architecture configuration: no label files, no architecture IDs.
 
-## Environment
+## Results
 
-- Python 3.10 or later
-- Standard library only for the checks and the experiment; no installation step
-- `matplotlib` is needed only to redraw `ranking_comparison.png`
+Rank correlation with trained perplexity, and mean Top-k regret over the eight
+(parameter cap, k) cells of the harness protocol (caps 10M/20M/30M/50M, k = 1
+and 3).
+
+| Method | rho dev | rho final | size-controlled tau dev | size-controlled tau final | regret dev | regret final |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reported parameters | 0.728 | 0.742 | 0.133 | 0.276 | 0.694 | 2.455 |
+| Reference FLOPs | 0.968 | 0.965 | 0.622 | 0.330 | 0.958 | 0.885 |
+| NSC (ablation) | 0.970 | 0.966 | 0.622 | 0.330 | 0.969 | 0.885 |
+| DC-NSC (this repository) | 0.972 | 0.971 | 0.600 | 0.308 | 0.726 | 0.849 |
+| Random selection | — | — | — | — | 10.563 | 10.059 |
 
 ## Layout
 
 | Path | Role |
 | --- | --- |
-| `neural-spectral-capacity/nsc-starter/check_starter.py` | Checks the Marchenko–Pastur identities, numerical convergence, reorder invariance, rank and selection helpers, the 200-configuration split, and data hashes. |
-| `main.py` | Development-split ranking experiment: Spearman correlation and Top-k regret. |
-| `plot_results.py` | Draws the two-panel resource-versus-NSC scatter and writes `ranking_comparison.png`. Needs `matplotlib`. |
-| `ranking_comparison.png` | Figure 1: development perplexity against both proxies. |
-| `neural-spectral-capacity/nsc-starter/data/` | Architectures, splits, resources, and development labels. The experiment reads `valid_ppl` only. |
+| `neural-spectral-capacity/nsc-starter/student_score.py` | The method: `score()` (DC-NSC) and `ablation()` (gamma = 0). |
+| `neural-spectral-capacity/nsc-starter/evaluate.py` | Harness: rank correlations, size-controlled pairs, capped Top-k selection with 200 fixed-seed tie trials. |
+| `neural-spectral-capacity/nsc-starter/nsc.py` | MP quadrature, per-layer and original NSC, resource estimates. |
+| `neural-spectral-capacity/nsc-starter/check_starter.py` | Numerical and data-integrity checks. |
+| `neural-spectral-capacity/nsc-starter/data/` | Architectures, splits, resources, development and final labels. |
+| `results_development.json`, `results_final.json` | Full harness output used in the report. |
+| `plot_report_figures.py` | Builds `fig1_ranking.png` and `fig2_selection.png` from those files. |
+| `report.md`, `Project_Report.pdf` | Report source and submitted PDF. |
+| `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
+| `_tools/` | PDF builders for the report (`md2pdf.py`, `build_report_pdf.py`); not needed to reproduce the experiments. |
 
-`milestone_report.md` is the written milestone draft; `README.zh.md` is this file in Chinese.
+## Environment
 
-## How to run
+- Python 3.10 or later; the checks, the harness and the scorer use the
+  standard library only.
+- `matplotlib` is needed only to redraw the two figures.
 
-Commands below assume the project root as the starting directory.
+## Reproducing every number in the report
+
+Run from the repository root. All commands finish in seconds on a laptop.
 
 ### 1. Check the mathematics and the data
 
@@ -43,38 +70,83 @@ Commands below assume the project root as the starting directory.
 python neural-spectral-capacity/nsc-starter/check_starter.py
 ```
 
-The same command can be run as `python check_starter.py` after changing into `neural-spectral-capacity/nsc-starter/`.
+Expected output begins with `PASS: MP identities/convergence, reorder
+controls, resource arithmetic, rank ties, selection, 200 configurations, split
+separation and data hashes.`
 
-Expected output begins with:
-
-```text
-PASS: MP identities/convergence, reorder controls, resource arithmetic,
-rank ties, selection, 200 configurations, split separation and data hashes.
-```
-
-### 2. Run the development-split experiment
+### 2. Development split (the only split used for design choices)
 
 ```sh
-python main.py
+cd neural-spectral-capacity/nsc-starter
+python evaluate.py --split development --output ../../results_development.json
 ```
 
-Expected lines include:
+Expected ranking lines:
 
 ```text
-NSC vs PPL Spearman rho: 0.9697
-resource total vs PPL Spearman rho: 0.7279
+original_nsc         rho=  0.969745 tau=  0.861414 controlled_tau=  0.622222
+student              rho=  0.972397 tau=  0.870303 controlled_tau=  0.600000
+ablation             rho=  0.969745 tau=  0.861414 controlled_tau=  0.622222
+reported_parameters  rho=  0.727873 tau=  0.575758 controlled_tau=  0.133333
 ```
 
-Both values match the published development reference (`NSC rho minus expected: 0.0000` and `resource rho minus expected: 0.0000`). On the full development pool, Top-1, Top-5, and Top-10 NSC regret are `0.0000`.
-
-### 3. Regenerate the figure (optional)
+### 3. Final split (frozen; run once for the report)
 
 ```sh
-python plot_results.py
+python evaluate.py --split final --output ../../results_final.json
 ```
 
-This rewrites `ranking_comparison.png` in the working directory. It reuses `load_development_panel()` from `main.py`, so it reads the same development rows and no held-out label file.
+Expected ranking lines:
+
+```text
+original_nsc         rho=  0.965941 tau=  0.843232 controlled_tau=  0.329730
+student              rho=  0.970813 tau=  0.858182 controlled_tau=  0.308108
+reported_parameters  rho=  0.741854 tau=  0.589495 controlled_tau=  0.275676
+```
+
+### 4. Figures
+
+```sh
+python plot_report_figures.py
+```
+
+Rewrites `fig1_ranking.png` (perplexity against NSC, plus the depth-residual
+diagnostic) and `fig2_selection.png` (Top-1 regret against the parameter cap,
+both splits).
+
+### 5. Report PDF (optional)
+
+```sh
+python _tools/build_report_pdf.py
+```
+
+Rewrites `Project_Report.pdf` from `report.md` at A4, Times New Roman 12 pt,
+2.5 cm margins. Needs a Chromium-based browser (Edge or Chrome) for the print.
 
 ## Data isolation
 
-Development and final configurations are disjoint. `main.py` loads `development_labels.json` and uses only `valid_ppl`. It refuses to open `final_labels.json` or any path whose name contains `test_ppl`. Final labels are not used in this milestone.
+Development and final configurations are disjoint and share no identifiers.
+All design choices — including `gamma` — were made on the development split
+with validation perplexity only. The final split (`test_ppl`) was evaluated
+once, after the scorer was frozen, and the committed
+`results_final.json` is that single run. `main.py` refuses to open
+`final_labels.json`; the harness loads only the split it is asked for.
+
+## Scope of the evidence
+
+The archive records one endpoint per architecture and omits training seeds,
+token counts, hardware and the exact training revision, so results here are
+rankings on a fixed archive, not seed-level significance claims. The panel is
+a GPT-2/Transformer-XL configuration family with adaptive embeddings and
+memory, not a modern pre-normalized decoder. The final split is an
+architecture hold-out from the same archive, not an independent benchmark.
+The 200 trials in the harness measure tie-breaking randomness only.
+
+## References
+
+- B. Zhu, Z. Zhao, Y. Lu. *Neural Spectral Capacity: Measuring and Designing
+  Architectures from Network Specification Alone.*
+  [arXiv:2609.23087](https://arxiv.org/abs/2609.23087)
+- M. Javaheripi et al. *LiteTransformerSearch: Training-free Neural
+  Architecture Search for Efficient Language Models.* NeurIPS 2022.
+  [arXiv:2203.02094](https://arxiv.org/abs/2203.02094)

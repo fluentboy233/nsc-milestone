@@ -17,3 +17,10 @@ venv/
 
 # 助手本地记忆与运行日志
 .memsearch/
+
+# PDF 构建中间产物
+_build/
+
+# 本地调参脚本与临时输出，不随仓库发布
+_tools/scratch/
+dev_baseline.json
