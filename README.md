@@ -52,6 +52,8 @@ and 3).
 | `plot_report_figures.py` | Builds `fig1_ranking.png` and `fig2_selection.png` from those files. |
 | `report.md`, `Project_Report.pdf` | Report source and submitted PDF. |
 | `main.py` | Development-split quick check: Spearman rho and Top-1/5/10 regret on the unrestricted pool. |
+| `tests/test_student_score.py` | Property tests: the ablation equals the baseline, the score matches its closed form, depth gains are sublinear, bad depth is rejected. |
+| `_tools/bootstrap_ci.py` | Paired bootstrap over architectures for the rho gain reported in the report. |
 | `_tools/` | PDF builders for the report (`md2pdf.py`, `build_report_pdf.py`); not needed to reproduce the experiments. |
 | `requirements.txt` | `matplotlib`, needed only to redraw the two figures. |
 
@@ -61,15 +63,15 @@ and 3).
   standard library only, so steps 1-3 below need no installation.
 - `matplotlib` (see `requirements.txt`) is needed only to redraw the two
   figures: `pip install -r requirements.txt`.
-- No API key, model download or GPU is involved. Total runtime of all five
-  steps is under 15 s on an ordinary laptop; per-step timings are given below.
+- No API key, model download or GPU is involved. Total runtime of all seven
+  steps is under 20 s on an ordinary laptop; per-step timings are given below.
 
 ## Reproducing every number in the report
 
 Run from the repository root. On a 2023 laptop (Python 3.10, CPU only) the
-five steps take about 2 s, 2 s, 2 s, 4 s and 3 s respectively; every step is
-deterministic, so re-running them rewrites the committed files byte for byte
-(the evaluator JSON differs only in its wall-clock `scoring_seconds` fields).
+seven steps take about 1 s, 2 s, 2 s, 2 s, 4 s, 5 s and 3 s respectively; every
+step is deterministic, so re-running them rewrites the committed files byte for
+byte (the evaluator JSON differs only in its wall-clock `scoring_seconds`).
 
 ### 1. Check the mathematics and the data
 
@@ -81,11 +83,24 @@ Expected output begins with `PASS: MP identities/convergence, reorder
 controls, resource arithmetic, rank ties, selection, 200 configurations, split
 separation and data hashes.`
 
-### 2. Development split (the only split used for design choices)
+### 2. Scorer tests
+
+```sh
+python -m unittest discover -s tests
+```
+
+Five property tests: the ablation equals the baseline on all 200 architectures,
+`score()` matches its closed form, doubling the depth raises the score by
+exactly `0.8 log 2` for a fixed per-layer configuration, a zero layer count is
+rejected, and every archived configuration receives a finite score. Takes
+about 1 s.
+
+### 3. Development split (the only split used for design choices)
 
 ```sh
 cd neural-spectral-capacity/nsc-starter
 python evaluate.py --split development --output ../../results_development.json
+cd ../..
 ```
 
 Expected ranking lines:
@@ -97,10 +112,12 @@ ablation             rho=  0.969745 tau=  0.861414 controlled_tau=  0.622222
 reported_parameters  rho=  0.727873 tau=  0.575758 controlled_tau=  0.133333
 ```
 
-### 3. Final split (frozen; run once for the report)
+### 4. Final split (frozen; run once for the report)
 
 ```sh
+cd neural-spectral-capacity/nsc-starter
 python evaluate.py --split final --output ../../results_final.json
+cd ../..
 ```
 
 Expected ranking lines:
@@ -111,7 +128,7 @@ student              rho=  0.970813 tau=  0.858182 controlled_tau=  0.308108
 reported_parameters  rho=  0.741854 tau=  0.589495 controlled_tau=  0.275676
 ```
 
-### 4. Figures
+### 5. Figures
 
 ```sh
 python plot_report_figures.py
@@ -121,7 +138,26 @@ Rewrites `fig1_ranking.png` (perplexity against NSC, plus the depth-residual
 diagnostic) and `fig2_selection.png` (Top-1 regret against the parameter cap,
 both splits).
 
-### 5. Report PDF (optional)
+### 6. Confidence interval for the rank gain
+
+```sh
+python _tools/bootstrap_ci.py
+```
+
+Resamples the 100 architectures of each split with replacement (4000 draws,
+seed 7) and reports the percentile interval of the rho difference:
+
+```text
+development  rho NSC=0.9697 DC-NSC=0.9724 delta=+0.0027
+             95% CI [-0.0094, +0.0146]  P(delta>0)=0.70  reps=4000
+final        rho NSC=0.9659 DC-NSC=0.9708 delta=+0.0049
+             95% CI [-0.0053, +0.0163]  P(delta>0)=0.85  reps=4000
+```
+
+Both intervals include zero, which is why the report treats the gain as small
+rather than significant. Takes about 5 s.
+
+### 7. Report PDF (optional)
 
 ```sh
 python _tools/build_report_pdf.py

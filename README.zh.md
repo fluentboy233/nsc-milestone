@@ -32,11 +32,13 @@ NSC 只依赖架构配置：按层累加 Q/K/V、注意力输出以及前馈投�
 
 ```sh
 python neural-spectral-capacity/nsc-starter/check_starter.py
+python -m unittest discover -s tests
 cd neural-spectral-capacity/nsc-starter
 python evaluate.py --split development --output ../../results_development.json
 python evaluate.py --split final       --output ../../results_final.json
 cd ../..
 python plot_report_figures.py
+python _tools/bootstrap_ci.py
 ```
 
 预期输出（开发集）：
